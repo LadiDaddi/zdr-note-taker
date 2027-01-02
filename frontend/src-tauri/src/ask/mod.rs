@@ -462,8 +462,8 @@ async fn answer(
     if refused(&said) {
         return Ok(Some(behind_the_last_answer(question, history, lines).or_else(|| matching_notes(question, lines)).unwrap_or(said)));
     }
-    if let Some(shown) = behind_the_last_answer(question, history, lines).filter(|shown| wanders(&said, shown)) {
-        return Ok(Some(shown));
+    if let Some(better) = behind_the_last_answer(question, history, lines).and_then(|shown| with_source(&said, &shown)) {
+        return Ok(Some(better));
     }
     Ok(Some(match count::never_named(question, &said, lines) {
         Some(name) if !count::has_number(&said) => format!("The transcript does not say \u{201c}{name}\u{201d}."),
@@ -488,11 +488,16 @@ fn behind_the_last_answer(question: &str, history: &[Exchange], lines: &[Line]) 
     Some(format!("{NOT_FOUND} The last answer came from:\n{}", listed.collect::<String>()))
 }
 
-/// Whether a long answer to a follow-up has nothing from the lines the last answer came from. In a busy meeting the
-/// model sometimes recites another part of it instead. A short answer may be right, so it stays.
-fn wanders(said: &str, shown: &str) -> bool {
-    let from: std::collections::HashSet<String> = search::words(shown.strip_prefix(NOT_FOUND).unwrap_or(shown).split_once('\n').map_or("", |s| s.1)).into_iter().collect();
-    said.split_whitespace().count() > 25 && !search::words(said).iter().any(|w| from.contains(w))
+/// For an answer to a follow-up that has no word from the lines the last answer came from. In a busy meeting the model
+/// sometimes talks about another part of it. A long one is replaced by those lines. A short one may be right, so it
+/// stays, with the lines below it.
+fn with_source(said: &str, shown: &str) -> Option<String> {
+    let source = shown.strip_prefix(NOT_FOUND)?.trim_start();
+    let from: std::collections::HashSet<String> = search::words(source.split_once('\n')?.1).into_iter().collect();
+    if search::words(said).iter().any(|w| from.contains(w)) {
+        return None;
+    }
+    Some(if said.split_whitespace().count() > 25 { shown.to_string() } else { format!("{said}\n\n{source}") })
 }
 
 /// The model sometimes misses a short typed note in a busy meeting. When it finds no answer, show the notes that
@@ -893,13 +898,15 @@ mod tests {
     }
 
     #[test]
-    fn a_follow_up_answer_about_something_else_is_replaced() {
+    fn a_follow_up_answer_about_something_else_shows_the_source() {
         let shown = format!("{NOT_FOUND} The last answer came from:\n\nYour note: \u{201c}Order the microphones from Acme\u{201d}");
         let recited = "Speaker 1 says: 'A green kettle then, or a steel kettle. Let me try the hats on and see how each one fits. \
                        This bit matters: on Sunday we are having waffles, and the whole street is invited.'";
-        assert!(wanders(recited, &shown));
-        assert!(!wanders(&format!("{recited} The note says to order microphones."), &shown));
-        assert!(!wanders("From Acme.", &shown) && !wanders("On Tuesday.", &shown));
+        assert_eq!(with_source(recited, &shown).as_ref(), Some(&shown));
+        assert_eq!(with_source(&format!("{recited} The note says to order microphones."), &shown), None);
+        assert_eq!(with_source("From Acme.", &shown), None);
+        let short = with_source("On Tuesday. [00:20]", &shown).unwrap();
+        assert!(short.starts_with("On Tuesday. [00:20]\n\nThe last answer came from:\n") && short.ends_with("from Acme\u{201d}"), "{short}");
     }
 
     #[test]
