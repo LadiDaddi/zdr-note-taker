@@ -466,6 +466,7 @@ async fn answer(
         return Ok(Some(shown));
     }
     Ok(Some(match count::never_named(question, &said, lines) {
+        Some(name) if !count::has_number(&said) => format!("The transcript does not say \u{201c}{name}\u{201d}."),
         Some(name) => format!("The transcript does not say \u{201c}{name}\u{201d}. The closest thing in it: {said}"),
         None => said,
     }))

@@ -278,12 +278,23 @@ pub fn wants_summary(question: &str) -> bool {
         && words.iter().filter(|w| !COMMON.contains(&w.as_str())).all(|w| neutral(w) || CUES.iter().any(|c| w.starts_with(c)))
 }
 
+pub fn has_number(text: &str) -> bool {
+    const SPOKEN: &[&str] = &[
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "fifteen", "twenty", "thirty", "forty",
+        "fifty", "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "million", "percent", "half", "none", "no", "zero", "free",
+    ];
+    text.contains(|c: char| c.is_ascii_digit()) || tokens(text).iter().any(|w| SPOKEN.contains(&w.as_str()))
+}
+
 /// The thing asked for in "What is the budget?", when the answer is a sum of money and nobody used that
-/// word. The model then gives the nearest price instead of saying that it is not there.
+/// word. The model then gives the nearest price instead of saying that it is not there. Also when the thing is
+/// an amount, such as a budget, and the answer has no number at all.
 pub fn never_named(question: &str, answer: &str, lines: &[Line]) -> Option<String> {
     const MONEY: &[&str] = &["dollar", "dollars", "cent", "cents", "euro", "euros", "pound", "pounds", "usd", "bucks"];
     /// Plain words for a price, which people rarely say out loud.
     const PRICE: &[&str] = &["price", "cost", "total", "amount", "sum", "figure", "number", "charge", "value", "expense", "answer"];
+    /// Things that are an amount, so an answer without any number is about something else.
+    const AMOUNT: &[&str] = &["budget", "fee", "deposit", "rent", "salary", "discount", "refund", "fine", "tax"];
     let sum = answer.contains(['$', '\u{20ac}', '\u{a3}']) || tokens(answer).iter().any(|w| MONEY.contains(&w.as_str()));
     let asked = tokens(question);
     let rest = match asked.iter().map(String::as_str).collect::<Vec<_>>()[..] {
@@ -293,7 +304,8 @@ pub fn never_named(question: &str, answer: &str, lines: &[Line]) -> Option<Strin
     };
     let name = rest.last()?;
     let plain = |w: &String| PRICE.iter().any(|p| same(w, p)) || COMMON.contains(&w.as_str());
-    if !sum || rest.len() > 3 || rest.iter().any(plain) {
+    let empty = AMOUNT.iter().any(|a| same(name, a)) && !has_number(answer) && !answer.contains("not say");
+    if !(sum || empty) || rest.len() > 3 || rest.iter().any(plain) {
         return None;
     }
     let term = std::slice::from_ref(name);
@@ -338,6 +350,11 @@ mod tests {
             assert_eq!(named(question, price), None, "{question}");
         }
         assert_eq!(named("What is the deadline?", "May 4th."), None);
+        let other = "The oven is not working. Why is the back door stuck?";
+        assert_eq!(named("What is the budget?", other).as_deref(), Some("budget"));
+        for (question, answer) in [("What is the fee?", other), ("What is the problem?", other), ("What is the budget?", "Two thousand."), ("What is the budget?", "12 percent more.")] {
+            assert_eq!(named(question, answer), None, "{question}");
+        }
         assert_eq!(named("What is the budget?", "The transcript does not say."), None);
     }
 
