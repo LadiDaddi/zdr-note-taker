@@ -1,0 +1,239 @@
+# Checks dependencies, then builds and tests unsigned installers for Windows, macOS and Linux.
+# Runs only when you press "Run workflow". Uses no secrets. Actions are pinned to exact commits.
+# Tick "publish" to put the installers on the Releases page once every test has passed.
+name: Build installers (unsigned)
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a release with these installers
+        type: boolean
+        default: false
+permissions:
+  contents: read
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - &checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - &pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 9.15.9
+          run_install: false
+      - &node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - &rust
+        uses: dtolnay/rust-toolchain@d7828c2ed39c218db364800868e9ed9d0a58324c # 1.99.1
+      - name: Install check tools
+        run: |
+          cargo install cargo-audit --version 0.23.0 --locked
+          cargo install cargo-cyclonedx --version 0.5.10 --locked
+      - name: Known vulnerabilities (fails the build if any)
+        run: |
+          mkdir -p reports
+          cargo audit 2>&1 | tee reports/cargo-audit.txt; test "${PIPESTATUS[0]}" -eq 0
+          cd frontend
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm audit 2>&1 | tee ../reports/pnpm-audit.txt; test "${PIPESTATUS[0]}" -eq 0
+          node ../scripts/complete-sbom.mjs --audit 2>&1 | tee ../reports/engine-audit.txt; test "${PIPESTATUS[0]}" -eq 0
+          pnpm licenses list --prod --json > ../reports/interface-packages.json
+          node ../scripts/notices.mjs
+          git diff --stat --exit-code ../THIRD-PARTY-NOTICES.txt || { echo 'Run node scripts/notices.mjs and commit the result.'; exit 1; }
+          pnpm typecheck
+          npx --yes bun@1.5.0 test
+      - name: Software bill of materials
+        run: |
+          for system in windows:x86_64-pc-windows-msvc macos:aarch64-apple-darwin linux:x86_64-unknown-linux-gnu; do
+            cargo cyclonedx --manifest-path frontend/src-tauri/Cargo.toml --format json --target "${system#*:}" --override-filename app-sbom.cdx
+            sed -i "s#$PWD#.#g" frontend/src-tauri/app-sbom.cdx.json
+            node scripts/complete-sbom.mjs "${system%%:*}" frontend/src-tauri/app-sbom.cdx.json
+            mv frontend/src-tauri/app-sbom.cdx.json "reports/sbom-${system%%:*}.cdx.json"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: security-reports
+          path: reports
+          retention-days: 30
+
+  windows:
+    needs: checks
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *rust
+      - &cache
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Build
+        shell: pwsh
+        run: ./build-windows.ps1
+      - name: Backend tests
+        shell: pwsh
+        run: |
+          # Without this, Windows can load its own older onnxruntime.dll from System32.
+          $env:ORT_DYLIB_PATH = "$PWD\frontend\src-tauri\binaries\onnxruntime\onnxruntime.dll"
+          cargo test --lib --locked -p zdr-note-taker
+      - name: Real models (made-up speech)
+        shell: pwsh
+        run: ./scripts/test-real-models.ps1
+      - name: Install, then dictation shortcut and indicator
+        shell: pwsh
+        run: ./scripts/test-dictation-app.ps1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: installer-windows
+          path: |
+            target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 7
+
+  macos:
+    needs: checks
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *rust
+      # No cache: files built with an older Xcode break the build.
+      - name: Build
+        run: ./build.sh
+      - name: Backend tests
+        run: ORT_DYLIB_PATH="$PWD/frontend/src-tauri/binaries/onnxruntime/libonnxruntime.dylib" cargo test --release --lib --locked -p zdr-note-taker
+      - name: Install from the disk image
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/dmg target/release/bundle/dmg/*.dmg
+          cp -R "/tmp/dmg/ZDR Note Taker.app" /Applications/
+          codesign --verify --deep --strict --verbose=2 "/Applications/ZDR Note Taker.app"
+          codesign -d --entitlements - "/Applications/ZDR Note Taker.app"
+          "/Applications/ZDR Note Taker.app/Contents/Resources/llama/llama-server" --version
+          find "/Applications/ZDR Note Taker.app" -type f
+          test -s "/Applications/ZDR Note Taker.app/Contents/Resources/THIRD-PARTY-NOTICES.txt"
+      - name: Real models (made-up speech)
+        run: ./scripts/test-real-models.sh
+      - name: Dictation shortcut and indicator in the installed app
+        run: ./scripts/test-dictation-app.sh "/Applications/ZDR Note Taker.app" screenshots
+      - &screenshots
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: screenshots-${{ runner.os }}
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: installer-macos
+          path: target/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  linux:
+    needs: checks
+    # The oldest supported system, so the app also runs on newer ones.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *rust
+      - *cache
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libasound2-dev libpulse-dev libssl-dev perl \
+            xvfb openbox xdotool x11-utils imagemagick pulseaudio pulseaudio-utils dbus-x11 flite python3-gi gir1.2-gtk-3.0 rpm
+      - name: Build
+        run: ./build.sh
+      - name: Backend tests
+        run: ORT_DYLIB_PATH="$PWD/frontend/src-tauri/binaries/onnxruntime/libonnxruntime.so" cargo test --release --lib --locked -p zdr-note-taker
+      - name: Install the package
+        run: |
+          sudo apt-get install -y ./target/release/bundle/deb/*.deb
+          dpkg -L zdr-note-taker; dpkg -s zdr-note-taker | grep Depends
+          test -s "$(dpkg -L zdr-note-taker | grep 'THIRD-PARTY-NOTICES.txt$')"
+          rpm -qp --list --requires target/release/bundle/rpm/*.rpm
+          "$(dpkg -L zdr-note-taker | grep '/llama/llama-server$')" --version
+          # The .rpm must also keep the engine runnable.
+          rpm -qp --queryformat '[%{FILEMODES:perms} %{FILENAMES}\n]' target/release/bundle/rpm/*.rpm | grep -E '^-rwx.*/llama/llama-server$'
+      - name: Real models, then dictation in the installed app
+        run: |
+          unset WAYLAND_DISPLAY
+          xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- bash -e -c '
+            openbox & pulseaudio --start --exit-idle-time=-1; sleep 2
+            ./scripts/test-real-models.sh
+            ./scripts/test-dictation-app.sh /usr/bin/zdr-note-taker screenshots'
+      - name: Arch package, then dictation on Wayland through Omarchy's commands
+        run: |
+          # The runner's disk is nearly full by now. These tools come with it and are not used.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+          mkdir -p arch
+          docker run --rm -v "$PWD:/repo:ro" -v /tmp/zan-models:/models:ro -v "$PWD/arch:/out" \
+            archlinux@sha256:b24d40a3edadc14246e3a45f250e92e4f3b64a2ba56d0ba9af91e22e3f5f9dd8 bash /repo/scripts/test-arch.sh
+      - name: Collect screenshots
+        if: always()
+        run: cp -r arch/screenshots/. screenshots/ || true
+      - *screenshots
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: installer-linux
+          path: |
+            target/release/bundle/deb/*.deb
+            target/release/bundle/rpm/*.rpm
+            arch/*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    if: inputs.publish
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      # To attest that these files were built here, from this commit.
+      id-token: write
+      attestations: write
+    steps:
+      - *checkout
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: in
+      - name: Collect the files
+        run: |
+          version=$(node -p "require('./frontend/package.json').version")
+          mkdir out
+          cp in/installer-windows/*.exe "out/ZDR-Note-Taker-windows-x64-setup.exe"
+          cp in/installer-macos/*.dmg "out/ZDR-Note-Taker-mac-arm64.dmg"
+          find in/installer-linux -name '*.pkg.tar.zst' -exec cp {} "out/ZDR-Note-Taker-omarchy-arch-x64.pkg.tar.zst" \;
+          test "$(ls out/*.pkg.tar.zst | wc -l)" = 1
+          cp "$(find in/installer-linux -name '*.deb')" "out/ZDR-Note-Taker-linux-x64.deb"
+          cp "$(find in/installer-linux -name '*.rpm')" "out/ZDR-Note-Taker-linux-x64.rpm"
+          cp in/security-reports/sbom-*.json out/
+          (cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+      - name: Attest where they were built
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: out/*
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./frontend/package.json').version")
+          gh release create "v$version" out/* --target "$GITHUB_SHA" --title "ZDR Note Taker $version" --notes-file RELEASE_NOTES.md

@@ -1,0 +1,153 @@
+[package]
+name = "zdr-note-taker"
+version = "0.15.1"
+description = "Local meeting notes without saved audio"
+authors = ["ZDR Note Taker contributors"]
+license = "MIT"
+repository = "https://github.com/LadiDaddi/zdr-note-taker"
+edition = "2021"
+rust-version = "1.77"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.3.0", features = [] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "native-tls"] }
+zip = { version = "9", default-features = false, features = ["deflate"] }
+sha2 = "0.10"
+flate2 = "1"
+tar = { version = "0.4", default-features = false }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+anyhow = "1.0"
+once_cell = "1.17.1"
+uuid = { version = "1.0", features = ["v4", "serde"] }
+
+# Cross-platform audio capture
+cpal = "0.15.3"
+
+# Dates
+chrono = { version = "0.4.31", features = ["serde"] }
+
+# Log
+log = "0.4"
+tauri-plugin-log = { version = "2.6.0", features = ["colored"] }
+
+# EBU R128 loudness normalization (professional broadcast standard)
+ebur128 = "0.1"
+
+# Noise suppression - RNNoise-based neural network noise reduction
+nnnoiseless = { version = "0.5", default-features = false }
+
+# Speech recognition and async utilities
+futures-util = "0.3"
+silero_rs = { git = "https://github.com/emotechlab/silero-rs", rev = "26a6460", package = "silero" }
+
+# Parakeet (ONNX-based fast transcription) dependencies
+ort = { version = "2.0.0-rc.10", features = ["load-dynamic"] }  # ONNX Runtime, from the bundled Microsoft library
+thiserror = "2.0.16"                # Error handling for Parakeet
+
+# Async
+tokio = { version = "1.32.0", features = ["full"] }
+tokio-util = "0.7"  # Utilities for tokio including CancellationToken
+async-trait = "0.1"  # Trait abstraction for async methods
+
+# native-tls uses the operating system certificate store, so managed networks work.
+reqwest = { version = "0.12", default-features = false, features = ["native-tls", "stream"] }
+
+# Directories
+dirs = "5.0.1"
+
+# Additional dependencies for notification system
+url = "2.5.0"
+open = { version = "5.3.3", features = ["shellexecute-on-windows"] }
+
+lazy_static = { version = "1.4.0" }
+realfft = "3.4.0"
+sha2 = "0.10"
+tokenizers = { version = "0.22", default-features = false, features = ["fancy-regex"] }
+regex = "1.11.0"
+ndarray = "0.16"
+bytes = { version = "1.9.0", features = ["serde"] }
+
+symphonia = { version = "0.5.4", features = ["aac", "isomp4", "mp3", "flac", "ogg", "vorbis", "pcm", "wav", "opt-simd"] }
+rayon = "1.10"
+rubato = "0.15.0"
+tempfile = "3.3.0"
+
+sqlx = { version = "0.9.1", features = [ "runtime-tokio", "sqlite", "chrono"] }
+
+# The database is encrypted with SQLCipher. Its key is in the system's own key store.
+zeroize = "1"
+getrandom = "0.3"
+
+# Common Tauri configuration
+tauri = { version = "2.6.2", features = [ "tray-icon"] }
+tauri-plugin-dialog = "2.3.0"
+tauri-plugin-store = "2.4.0"
+tauri-plugin-notification = "2.3.1"
+# Esc cancels hands-free dictation. Used from Rust only; the interface has no permission for it.
+tauri-plugin-global-shortcut = "2.4.1"
+
+# Desktop-only single instance guard
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "=2.3.7"
+
+# macOS-specific dependencies with Metal GPU acceleration
+[target.'cfg(target_os = "macos")'.dependencies]
+libsqlite3-sys = { version = "0.40", features = ["bundled-sqlcipher"] } # Uses Apple's own encryption library.
+security-framework = "3"
+plist = "1"
+libc = "0.2"
+ringbuf = "0.5.2"
+tauri = { version = "2.6.2", features = ["tray-icon"] }
+once_cell = "1.17.1"
+objc = "0.2.7"
+anyhow = "1.0"
+time = { version = "0.3", features = ["formatting"] }
+core-graphics = "0.23"
+cidre = { git = "https://github.com/yury/cidre", rev = "a9587fa", features = ["av"] }
+futures-channel = "0.3.31"
+
+# Windows-specific dependencies
+[target.'cfg(target_os = "windows")'.dependencies]
+libsqlite3-sys = { version = "0.40", features = ["bundled-sqlcipher-vendored-openssl"] } # Windows has no OpenSSL of its own.
+winreg = "0.56"
+# Types dictated text into the active app, protects the database key, and writes to the event log.
+windows-sys = { version = "0.61", features = [
+    "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Foundation",
+    "Win32_Security", "Win32_Security_Cryptography", "Win32_System_EventLog", "Win32_System_ErrorReporting", "Win32_System_JobObjects", "Win32_System_Threading",
+] }
+futures-channel = "0.3.31"
+
+# Linux-specific dependencies
+[target.'cfg(target_os = "linux")'.dependencies]
+libsqlite3-sys = { version = "0.40", features = ["bundled-sqlcipher"] } # Uses the system's OpenSSL.
+secret-service = { version = "6", features = ["crypto-rust"] }
+libc = "0.2"
+futures-channel = "0.3.31"
+
+# Native PipeWire/PulseAudio client for system-audio capture (bypasses cpal's
+# ALSA-only host on Linux, no ~/.asoundrc setup required)
+libpulse-binding = "2.30.1"
+# Types dictated text into the active app.
+x11rb = { version = "0.13", features = ["xtest"] }
+wayland-client = "0.31"
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
+rustix = { version = "1", features = ["fs"] }
+# Shows the dictation status on Wayland.
+notify-rust = "4"
+
+[dev-dependencies]
+crossbeam = "0.8.4"
+tempfile = "3.3.0"
+futures = "0.3.31"
+
+[patch.crates-io]
+cpal = { git = "https://github.com/RustAudio/cpal", rev = "51c3b43" }

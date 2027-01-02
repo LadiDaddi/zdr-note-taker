@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "resources": {
+      "binaries/onnxruntime/onnxruntime-LICENSE.txt": "onnxruntime-LICENSE.txt",
+      "../../LICENSE.md": "LICENSE.txt",
+      "../../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+      "binaries/llama": "llama"
+    },
+    "macOS": {
+      "frameworks": ["binaries/onnxruntime/libonnxruntime.dylib"]
+    }
+  }
+}

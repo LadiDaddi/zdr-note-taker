@@ -1,0 +1,14 @@
+{
+  "DisableDownloads": true,
+  "DisableUpdateCheck": true,
+  "DisableDictationHistory": true,
+  "RequireNameRemoval": true,
+  "RequireAcknowledgment": true,
+  "RequireSystemKeyStore": true,
+  "DisableExport": true,
+  "BlockSyncedFolders": true,
+  "RetentionDays": 90,
+  "ClassificationLabel": "Internal",
+  "SystemAuditLog": true,
+  "MinimumVersion": "0.15.0"
+}

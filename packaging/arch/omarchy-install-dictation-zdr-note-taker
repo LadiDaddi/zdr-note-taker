@@ -1,0 +1,6 @@
+#!/bin/bash
+# Omarchy runs this for: omarchy default dictation zdr-note-taker
+set -e
+omarchy-dictation-use zdr-note-taker
+omarchy-restart-hyprctl
+echo 'ZDR Note Taker now does your dictation. Keep the app open while you use it.'

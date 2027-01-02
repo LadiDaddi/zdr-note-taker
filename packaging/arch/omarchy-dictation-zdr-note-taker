@@ -1,0 +1,16 @@
+#!/bin/sh
+# Lets a desktop's own keys control dictation in the running app. Omarchy calls this by name.
+# Any other desktop can bind keys to it: omarchy-dictation-zdr-note-taker start|stop|toggle
+case "${1:-}" in
+    start|stop|toggle) ;;
+    *) echo "Usage: ${0##*/} <start|stop|toggle>" >&2; exit 1 ;;
+esac
+name=org.com_local_zdr_note_taker.SingleInstance
+if ! busctl --user --quiet status "$name" >/dev/null 2>&1; then
+    [ "$1" = stop ] && exit 0
+    echo 'ZDR Note Taker is not running. Open it first.' >&2
+    notify-send 'ZDR Note Taker is not running' 'Open it first, then dictate.' 2>/dev/null
+    exit 1
+fi
+exec busctl --user --quiet -- call "$name" /org/com_local_zdr_note_taker/SingleInstance \
+    org.SingleInstance.DBus ExecuteCallback ass 3 zdr-note-taker --dictation "$1" /

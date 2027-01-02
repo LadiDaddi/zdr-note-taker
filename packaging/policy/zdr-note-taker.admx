@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitions revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <policyNamespaces>
+    <target prefix="zdr" namespace="ZdrNoteTaker.Policies" />
+    <using prefix="windows" namespace="Microsoft.Policies.Windows" />
+  </policyNamespaces>
+  <resources minRequiredRevision="1.0" />
+  <supportedOn>
+    <definitions>
+      <definition name="V015" displayName="$(string.V015)" />
+    </definitions>
+  </supportedOn>
+  <categories>
+    <category name="App" displayName="$(string.App)" />
+  </categories>
+  <policies>
+    <policy name="DisableRecording" class="Machine" displayName="$(string.DisableRecording)" explainText="$(string.DisableRecording_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableRecording">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableSystemAudio" class="Machine" displayName="$(string.DisableSystemAudio)" explainText="$(string.DisableSystemAudio_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableSystemAudio">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableDictation" class="Machine" displayName="$(string.DisableDictation)" explainText="$(string.DisableDictation_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableDictation">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableDictationHistory" class="Machine" displayName="$(string.DisableDictationHistory)" explainText="$(string.DisableDictationHistory_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableDictationHistory">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableAI" class="Machine" displayName="$(string.DisableAI)" explainText="$(string.DisableAI_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableAI">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableImport" class="Machine" displayName="$(string.DisableImport)" explainText="$(string.DisableImport_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableImport">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableExport" class="Machine" displayName="$(string.DisableExport)" explainText="$(string.DisableExport_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableExport">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableDownloads" class="Machine" displayName="$(string.DisableDownloads)" explainText="$(string.DisableDownloads_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableDownloads">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="DisableUpdateCheck" class="Machine" displayName="$(string.DisableUpdateCheck)" explainText="$(string.DisableUpdateCheck_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="DisableUpdateCheck">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="RequireNameRemoval" class="Machine" displayName="$(string.RequireNameRemoval)" explainText="$(string.RequireNameRemoval_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="RequireNameRemoval">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="RequireAcknowledgment" class="Machine" displayName="$(string.RequireAcknowledgment)" explainText="$(string.RequireAcknowledgment_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="RequireAcknowledgment">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="AcknowledgmentText" class="Machine" displayName="$(string.AcknowledgmentText)" explainText="$(string.AcknowledgmentText_Help)" key="SOFTWARE\Policies\ZDR Note Taker" presentation="$(presentation.AcknowledgmentText)">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <elements>
+        <text id="AcknowledgmentTextBox" valueName="AcknowledgmentText" maxLength="1000" required="true" />
+      </elements>
+    </policy>
+    <policy name="RequireSystemKeyStore" class="Machine" displayName="$(string.RequireSystemKeyStore)" explainText="$(string.RequireSystemKeyStore_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="RequireSystemKeyStore">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="NotesFolder" class="Machine" displayName="$(string.NotesFolder)" explainText="$(string.NotesFolder_Help)" key="SOFTWARE\Policies\ZDR Note Taker" presentation="$(presentation.NotesFolder)">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <elements>
+        <text id="NotesFolderBox" valueName="NotesFolder" maxLength="1000" required="true" />
+      </elements>
+    </policy>
+    <policy name="BlockSyncedFolders" class="Machine" displayName="$(string.BlockSyncedFolders)" explainText="$(string.BlockSyncedFolders_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="BlockSyncedFolders">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="RetentionDays" class="Machine" displayName="$(string.RetentionDays)" explainText="$(string.RetentionDays_Help)" key="SOFTWARE\Policies\ZDR Note Taker" presentation="$(presentation.RetentionDays)">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <elements>
+        <decimal id="RetentionDaysBox" valueName="RetentionDays" minValue="0" maxValue="36500" required="true" />
+      </elements>
+    </policy>
+    <policy name="PreventDeletion" class="Machine" displayName="$(string.PreventDeletion)" explainText="$(string.PreventDeletion_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="PreventDeletion">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="ClassificationLabel" class="Machine" displayName="$(string.ClassificationLabel)" explainText="$(string.ClassificationLabel_Help)" key="SOFTWARE\Policies\ZDR Note Taker" presentation="$(presentation.ClassificationLabel)">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <elements>
+        <text id="ClassificationLabelBox" valueName="ClassificationLabel" maxLength="1000" required="true" />
+      </elements>
+    </policy>
+    <policy name="SystemAuditLog" class="Machine" displayName="$(string.SystemAuditLog)" explainText="$(string.SystemAuditLog_Help)" key="SOFTWARE\Policies\ZDR Note Taker" valueName="SystemAuditLog">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <enabledValue><decimal value="1" /></enabledValue>
+      <disabledValue><decimal value="0" /></disabledValue>
+    </policy>
+    <policy name="MinimumVersion" class="Machine" displayName="$(string.MinimumVersion)" explainText="$(string.MinimumVersion_Help)" key="SOFTWARE\Policies\ZDR Note Taker" presentation="$(presentation.MinimumVersion)">
+      <parentCategory ref="App" />
+      <supportedOn ref="V015" />
+      <elements>
+        <text id="MinimumVersionBox" valueName="MinimumVersion" maxLength="1000" required="true" />
+      </elements>
+    </policy>
+  </policies>
+</policyDefinitions>

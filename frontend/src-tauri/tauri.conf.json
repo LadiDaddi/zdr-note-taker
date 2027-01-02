@@ -1,0 +1,123 @@
+{
+    "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+    "productName": "ZDR Note Taker",
+    "version": "0.15.1",
+    "identifier": "com.local.zdr-note-taker",
+    "build": {
+        "frontendDist": "../out",
+        "devUrl": "http://localhost:3118",
+        "beforeDevCommand": "pnpm dev",
+        "beforeBuildCommand": "pnpm build"
+    },
+    "app": {
+        "windows": [
+            {
+                "title": "ZDR Note Taker",
+                "width": 1100,
+                "height": 700,
+                "preventOverflow": true,
+                "resizable": true,
+                "fullscreen": false,
+                "theme": "Light",
+                "decorations": true
+            }
+        ],
+        "security": {
+            "csp": {
+                "default-src": "'self'",
+                "script-src": "'self'",
+                "style-src": "'self' 'unsafe-inline'",
+                "img-src": "'self' data:",
+                "font-src": "'self'",
+                "connect-src": "'self' ipc: http://ipc.localhost",
+                "object-src": "'none'",
+                "base-uri": "'none'",
+                "form-action": "'none'",
+                "frame-ancestors": "'none'"
+            },
+            "capabilities": [
+                {
+                    "identifier": "main",
+                    "description": "Main window: app commands, events and its own settings file. No file system, shell or network access.",
+                    "windows": [
+                        "main"
+                    ],
+                    "permissions": [
+                        "core:event:default",
+                        "core:path:default",
+                        "core:app:default",
+                        "store:default"
+                    ]
+                }
+            ]
+        }
+    },
+    "bundle": {
+        "active": true,
+        "shortDescription": "Local meeting notes and dictation without saved audio",
+        "longDescription": "Transcribes meetings on this computer, never writes audio to disk, labels speakers, can remove detected personal information, saves Markdown notes, and types dictation into other apps.",
+        "category": "Productivity",
+        "publisher": "ZDR Note Taker contributors",
+        "homepage": "https://github.com/LadiDaddi/zdr-note-taker",
+        "targets": [
+            "nsis",
+            "deb",
+            "rpm",
+            "app",
+            "dmg"
+        ],
+        "createUpdaterArtifacts": false,
+        "icon": [
+            "icons/icon.png",
+            "icons/icon_512x512.png",
+            "icons/icon_256x256.png",
+            "icons/128x128.png",
+            "icons/32x32.png",
+            "icons/icon_16x16.png",
+            "icons/app_icon.icns",
+            "icons/app_icon.ico"
+        ],
+        "linux": {
+            "deb": {
+                "depends": [
+                    "libpulse0",
+                    "libgomp1",
+                    "libssl3",
+                    "libzstd1",
+                    "libasound2"
+                ],
+                "conflicts": ["zero-audio-notes"],
+                "replaces": ["zero-audio-notes"]
+            },
+            "rpm": {
+                "depends": [
+                    "pulseaudio-libs",
+                    "libgomp",
+                    "libzstd",
+                    "openssl-libs",
+                    "alsa-lib",
+                    "webkit2gtk4.1",
+                    "gtk3"
+                ],
+                "obsoletes": ["zero-audio-notes"]
+            }
+        },
+        "macOS": {
+            "entitlements": "entitlements.plist",
+            "signingIdentity": "-",
+            "minimumSystemVersion": "14.2",
+            "hardenedRuntime": true
+        },
+        "windows": {
+            "signCommand": "powershell -ExecutionPolicy Bypass -File scripts/sign-windows.ps1 -FilePath %1",
+            "allowDowngrades": false,
+            "webviewInstallMode": {
+                "type": "skip"
+            },
+            "nsis": {
+                "installMode": "perMachine"
+            }
+        }
+    },
+    "mainBinaryName": "zdr-note-taker"
+}

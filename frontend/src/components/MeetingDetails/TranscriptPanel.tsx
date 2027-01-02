@@ -1,0 +1,118 @@
+"use client";
+
+import { Transcript, TranscriptSegmentData } from '@/types';
+import { VirtualizedTranscriptView } from '@/components/VirtualizedTranscriptView';
+import { TranscriptButtonGroup } from './TranscriptButtonGroup';
+import { ReactNode, useMemo } from 'react';
+
+interface TranscriptPanelProps {
+  transcripts: Transcript[];
+  onCopyTranscript: () => void;
+  isRecording: boolean;
+  disableAutoScroll?: boolean;
+
+  // Optional pagination props (when using virtualization)
+  usePagination?: boolean;
+  segments?: TranscriptSegmentData[];
+  hasMore?: boolean;
+  isLoadingMore?: boolean;
+  totalCount?: number;
+  loadedCount?: number;
+  onLoadMore?: () => void;
+
+  // Retranscription props
+  meetingId?: string;
+  onRefetchTranscripts?: () => Promise<void>;
+
+  onAsk?: () => void;
+  onItems?: () => void;
+  onNotes?: () => void;
+  /** Items waiting for a look */
+  itemCount?: number;
+  /** Project picker */
+  children?: ReactNode;
+
+  names?: Record<string, string>;
+  target?: { id: string } | null;
+  onTag?: (id: string) => void;
+}
+
+export function TranscriptPanel({
+  transcripts,
+  onCopyTranscript,
+  isRecording,
+  disableAutoScroll = false,
+  usePagination = false,
+  segments,
+  hasMore,
+  isLoadingMore,
+  totalCount,
+  loadedCount,
+  onLoadMore,
+  meetingId,
+  onRefetchTranscripts,
+  onAsk,
+  onItems,
+  onNotes,
+  itemCount,
+  children,
+  names,
+  target,
+  onTag,
+}: TranscriptPanelProps) {
+  // Convert transcripts to segments if pagination is not used but we want virtualization
+  const convertedSegments = useMemo(() => {
+    if (usePagination && segments) {
+      return segments;
+    }
+    // Convert transcripts to segments for virtualization
+    return transcripts.map(t => ({
+      id: t.id,
+      timestamp: t.audio_start_time ?? 0,
+      endTime: t.audio_end_time,
+      text: t.text,
+      confidence: t.confidence,
+      speaker: t.speaker,
+    }));
+  }, [transcripts, usePagination, segments]);
+
+  return (
+    <div className="flex h-full min-w-0 w-full bg-white flex-col relative @container">
+      {/* Title area */}
+      <div className="p-4 border-b border-gray-200">
+        <TranscriptButtonGroup
+          transcriptCount={usePagination ? (totalCount ?? convertedSegments.length) : (transcripts?.length || 0)}
+          onCopyTranscript={onCopyTranscript}
+          meetingId={meetingId}
+          onAsk={onAsk}
+          onItems={onItems}
+          onNotes={onNotes}
+          itemCount={itemCount}
+        />
+        {children}
+      </div>
+
+      {/* Transcript content - use virtualized view for better performance */}
+      <div className="flex-1 overflow-hidden pb-4">
+        <VirtualizedTranscriptView
+          segments={convertedSegments}
+          isRecording={isRecording}
+          isPaused={false}
+          isProcessing={false}
+          isStopping={false}
+          enableStreaming={false}
+          showConfidence={true}
+          disableAutoScroll={disableAutoScroll}
+          hasMore={hasMore}
+          isLoadingMore={isLoadingMore}
+          totalCount={totalCount}
+          loadedCount={loadedCount}
+          onLoadMore={onLoadMore}
+          names={names}
+          target={target}
+          onTag={onTag}
+        />
+      </div>
+    </div>
+  );
+}

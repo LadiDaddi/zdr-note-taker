@@ -1,0 +1,22 @@
+# Repackages the .deb for Arch Linux and Omarchy. Put the .deb next to this file as app.deb, run makepkg.
+pkgname=zdr-note-taker
+pkgver=${APP_VERSION:?set APP_VERSION}
+pkgrel=1
+pkgdesc='Voice dictation and meeting notes that run on your own computer'
+arch=(x86_64)
+url='https://github.com/LadiDaddi/zdr-note-taker'
+license=(MIT)
+conflicts=(zero-audio-notes)
+replaces=(zero-audio-notes)
+depends=(webkit2gtk-4.1 gtk3 libayatana-appindicator libpulse alsa-lib openssl zstd gcc-libs systemd)
+optdepends=('libnotify: a message when the app is not running')
+options=(!strip !debug)
+source=(app.deb omarchy-dictation-zdr-note-taker omarchy-install-dictation-zdr-note-taker)
+noextract=(app.deb)
+sha256sums=(SKIP SKIP SKIP)
+package() {
+    bsdtar -xOf app.deb 'data.tar*' | bsdtar -xf - -C "$pkgdir"
+    install -Dm755 -t "$pkgdir/usr/bin" omarchy-dictation-zdr-note-taker omarchy-install-dictation-zdr-note-taker
+    install -Dm644 "$(find "$pkgdir" -name LICENSE.txt | head -1)" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$(find "$pkgdir" -name THIRD-PARTY-NOTICES.txt | head -1)" "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY-NOTICES.txt"
+}

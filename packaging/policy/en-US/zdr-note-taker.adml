@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<policyDefinitionResources revision="1.0" schemaVersion="1.0" xmlns="http://schemas.microsoft.com/GroupPolicy/2006/07/PolicyDefinitions">
+  <displayName>ZDR Note Taker</displayName>
+  <description>Settings for ZDR Note Taker</description>
+  <resources>
+    <stringTable>
+      <string id="App">ZDR Note Taker</string>
+      <string id="V015">ZDR Note Taker 0.15.0 or later</string>
+      <string id="DisableRecording">Turn off recording</string>
+      <string id="DisableRecording_Help">Meetings cannot be recorded.</string>
+      <string id="DisableSystemAudio">Turn off system audio</string>
+      <string id="DisableSystemAudio_Help">Recordings take the microphone only, not the sound playing on the computer.</string>
+      <string id="DisableDictation">Turn off dictation</string>
+      <string id="DisableDictation_Help">The app no longer watches the dictation key or types into other apps.</string>
+      <string id="DisableDictationHistory">Turn off saved dictations</string>
+      <string id="DisableDictationHistory_Help">Dictated text is never saved. Users cannot turn on the list of earlier dictations.</string>
+      <string id="DisableAI">Turn off AI answers and suggestions</string>
+      <string id="DisableAI_Help">Ask and Find items are off. The answer model does not run.</string>
+      <string id="DisableImport">Turn off transcribing files</string>
+      <string id="DisableImport_Help">Video and audio files cannot be opened.</string>
+      <string id="DisableExport">Turn off export</string>
+      <string id="DisableExport_Help">No Markdown notes, recaps, email drafts or meeting records. Copying text from the window still works.</string>
+      <string id="DisableDownloads">Turn off model downloads</string>
+      <string id="DisableDownloads_Help">The app uses only models that are already on the computer.</string>
+      <string id="DisableUpdateCheck">Turn off the update check</string>
+      <string id="DisableUpdateCheck_Help">Hides the button that asks GitHub for the newest version.</string>
+      <string id="RequireNameRemoval">Require removal of personal information</string>
+      <string id="RequireNameRemoval_Help">Users cannot turn it off. It still misses some.</string>
+      <string id="RequireAcknowledgment">Ask for confirmation before each recording</string>
+      <string id="RequireAcknowledgment_Help">The user confirms a notice, such as that everyone agreed, before each recording.</string>
+      <string id="AcknowledgmentText">Text of the recording notice</string>
+      <string id="AcknowledgmentText_Help">Replaces the built-in notice.</string>
+      <string id="RequireSystemKeyStore">Require a system key store</string>
+      <string id="RequireSystemKeyStore_Help">For Linux. Without a key store the database stays closed, instead of keeping its key in a file.</string>
+      <string id="NotesFolder">Folder for Markdown notes</string>
+      <string id="NotesFolder_Help">A full path. It may start with %USERPROFILE%\ or ~/. Users cannot change it.</string>
+      <string id="BlockSyncedFolders">Block notes in synced folders</string>
+      <string id="BlockSyncedFolders_Help">Notes are not written to folders recognized as OneDrive, iCloud, Dropbox, Google Drive, Box, Nextcloud or pCloud. Other services are not recognized.</string>
+      <string id="RetentionDays">Delete meetings after this many days</string>
+      <string id="RetentionDays_Help">Users can choose fewer days, not more. Meetings on hold stay. 0 means no limit.</string>
+      <string id="PreventDeletion">Prevent all deletion</string>
+      <string id="PreventDeletion_Help">For a legal hold. Nobody can delete a meeting in the app, and automatic deletion stops.</string>
+      <string id="ClassificationLabel">Classification label</string>
+      <string id="ClassificationLabel_Help">Written in notes, recaps and records, such as Internal.</string>
+      <string id="SystemAuditLog">Copy the activity log to the system log</string>
+      <string id="SystemAuditLog_Help">Windows Application log, or syslog. Has no meeting text, titles or names.</string>
+      <string id="MinimumVersion">Oldest version allowed</string>
+      <string id="MinimumVersion_Help">Such as 0.15.0. An older version does not record, dictate or import.</string>
+    </stringTable>
+    <presentationTable>
+      <presentation id="AcknowledgmentText">
+        <textBox refId="AcknowledgmentTextBox"><label>Text of the recording notice</label></textBox>
+      </presentation>
+      <presentation id="NotesFolder">
+        <textBox refId="NotesFolderBox"><label>Folder for Markdown notes</label></textBox>
+      </presentation>
+      <presentation id="RetentionDays">
+        <decimalTextBox refId="RetentionDaysBox" defaultValue="90">Delete meetings after this many days</decimalTextBox>
+      </presentation>
+      <presentation id="ClassificationLabel">
+        <textBox refId="ClassificationLabelBox"><label>Classification label</label></textBox>
+      </presentation>
+      <presentation id="MinimumVersion">
+        <textBox refId="MinimumVersionBox"><label>Oldest version allowed</label></textBox>
+      </presentation>
+    </presentationTable>
+  </resources>
+</policyDefinitionResources>

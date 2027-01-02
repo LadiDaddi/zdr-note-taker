@@ -1,0 +1,4 @@
+[toolchain]
+# Rust 1.100+ moved OUT_DIR, which breaks tauri-build 2.6.1 and ort-sys rc.10.
+channel = "1.99.1"
+profile = "minimal"

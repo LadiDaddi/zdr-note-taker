@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "resources": {
+      "binaries/onnxruntime": ".",
+      "../../LICENSE.md": "LICENSE.txt",
+      "../../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+      "binaries/llama": "llama"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dictation</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111827; color: #fff; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; box-sizing: border-box; font: 14px/1.2 "Segoe UI", sans-serif; }
+  #dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #9ca3af; }
+  .listening #dot { background: #f87171; animation: pulse 1.2s infinite; }
+  .working #dot { background: #60a5fa; animation: pulse .6s infinite; }
+  .problem #dot { background: #fbbf24; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { #dot { animation: none !important; } }
+</style>
+</head>
+<body>
+<span id="dot"></span><span id="text" role="status"></span>
+<script src="/indicator.js"></script>
+</body>
+</html>
