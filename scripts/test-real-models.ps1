@@ -23,7 +23,7 @@ $files = [ordered]@{
 }
 foreach ($file in $files.Keys) {
     if (-not (Test-Path $file)) {
-        curl.exe --fail --silent --show-error --location --retry 3 --output $file $files[$file]
+        curl.exe --fail --silent --show-error --location --retry 5 --retry-all-errors --output $file $files[$file]
         if ($LASTEXITCODE -ne 0) { throw "Download failed: $file" }
     }
 }

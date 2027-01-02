@@ -12,6 +12,7 @@ Free private dictation and meeting notes that run on your own computer. Audio is
 
 - Simpler detection of project and topic names, and new sample text in the tests.
 - If the model finds no answer in a meeting, the app now shows any note you typed that shares a word with your question.
+- If a short follow-up, such as "Who is it from?", gets a long answer about something else, the app shows the line its last answer came from instead.
 
 **New in 0.15.0: dictation**
 

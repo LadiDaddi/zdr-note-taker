@@ -12,7 +12,7 @@ mkdir -p "$speech" "$safety"
 hf=https://huggingface.co
 bucket=$hf/buckets/zackriya/parakeet-tdt-0.6b-v3-onnx-bucket/resolve
 pii=$hf/Horizon-Labs/pii-redactor-small/resolve/d68e6d89698de9bd91c1dadc49d16479024b7213
-get() { [ -s "$1" ] || curl --fail --silent --show-error --location --retry 3 --output "$1" "$2"; }
+get() { [ -s "$1" ] || curl --fail --silent --show-error --location --retry 5 --retry-all-errors --output "$1" "$2"; }
 get "$speech/encoder-model.int8.onnx" "$bucket/encoder-model.int8.onnx"
 get "$speech/decoder_joint-model.int8.onnx" "$bucket/decoder_joint-model.int8.onnx"
 get "$speech/nemo128.onnx" "$bucket/nemo128.onnx"
